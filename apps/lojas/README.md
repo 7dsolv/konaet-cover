@@ -1,0 +1,28 @@
+# KONAET Lojas para Android
+
+Aplicativo independente de compras e acesso do lojista. Usa o pacote `com.konaet.lojas`, Android 9 ou superior, versão 1.0.0 e API de destino 36. Compartilha o Gradle Wrapper com o projeto vizinho. O aplicativo de simulação Cover continua com seu próprio pacote e manifesto.
+
+## Funcionalidade
+
+- O cliente pode procurar por código, colar o endereço HTTPS da loja ou compartilhar um link com o aplicativo. O app descarta a consulta e os parâmetros privados antes de salvar a loja.
+- A tela inicial mostra até 40 lojas que ativaram a divulgação. Cada proprietário pode alterar a opção em **Loja → Aparência**. A busca por código também encontra vitrines que ficam fora da lista.
+- Favoritos e histórico de lojas são armazenados com AES-GCM e Android Keystore. Sacola, produtos marcados e links de acompanhamento usam o armazenamento da vitrine dentro do WebView. O menu de três pontos limpa os dados locais.
+- A vitrine abre no WebView com a origem HTTPS configurada. Links externos exigem confirmação e abrem no navegador. Acesso administrativo, OAuth e sessão da conta permanecem no navegador do usuário.
+- O endereço público de acesso pode ser observado no cliente. Credenciais e autorização pertencem ao servidor. Nunca use uma URL com token ou senha na construção.
+
+## Compilar
+
+Use JDK 17, Android SDK 36 e Build Tools 36.0.0. Execute a partir de `apps/lojas`. No Linux ou macOS, use `../android/gradlew`.
+
+```powershell
+$env:LOJAS_HOST = 'lojas.exemplo.com'
+..\android\gradlew.bat testDebugUnitTest lintDebug assembleDebug
+```
+
+Sem domínio, a variante de desenvolvimento usa um endereço reservado para testes. O servidor deve fornecer `GET /api/lojas-app` e `GET /api/lojas-app/{codigo}` com uma coleção `shops` contendo `slug`, `name`, `segment` e `openNow`. As demais páginas são `/loja/{codigo}`, `/loja/{codigo}#pedidos`, `/#loja`, `/app` e `/suporte`.
+
+## Assinar
+
+`release.ps1 -Domain lojas.exemplo.com` usa a chave local do usuário. Apenas ao começar um pacote sem chave existente, `-NewKey` cria um arquivo PKCS#12 e uma senha protegida pelo Windows no perfil do usuário em `.konaet/android/com.konaet.lojas`. A senha protegida por DPAPI depende deste perfil. Guarde cópia da chave e da senha em cofre seguro antes de trocar de computador. Não envie esses arquivos ao GitHub.
+
+Para outros ambientes de assinatura, configure `LOJAS_HOST`, `LOJAS_STORE`, `LOJAS_PASSWORD` e `LOJAS_ALIAS` no ambiente protegido. Execute `assembleRelease bundleRelease`. Verifique a assinatura do APK com `apksigner verify` e o pacote de envio com `bundletool validate`. Os arquivos ficam em `build/outputs`. Incremente `versionCode` para cada atualização da Play.

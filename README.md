@@ -28,6 +28,10 @@ O Konaet Cover é uma plataforma experimental para estudar proteção coletiva d
 
 O princípio central é simples: **uma decisão não deve apenas existir; ela deve poder ser reconstruída a partir de estado, evento, evidência e regra**.
 
+## KONAET Lojas
+
+O aplicativo de compras e painel do lojista fica em [apps/lojas](apps/lojas/README.md). É um projeto Android separado, com acesso HTTPS, histórico local e distribuição própria. As informações de simulação e funcionamento offline nesta página dizem respeito ao Cover.
+
 ## Android alpha
 
 A versão `0.1.0-alpha.3` é uma demonstração navegável em Kotlin e Jetpack Compose, com identidade visual própria, laboratório de risco interativo e fluxo completo em português. A variante da Google Play funciona localmente, sem cadastro, anúncios ou coleta de dados.

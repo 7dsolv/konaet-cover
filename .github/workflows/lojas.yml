@@ -1,0 +1,25 @@
+name: KONAET Lojas Android
+on:
+  pull_request:
+    paths: ['apps/lojas/**', 'apps/android/gradle/wrapper/**', 'apps/android/gradlew', '.github/workflows/lojas.yml']
+  push:
+    paths: ['apps/lojas/**', 'apps/android/gradle/wrapper/**', 'apps/android/gradlew', '.github/workflows/lojas.yml']
+permissions:
+  contents: read
+jobs:
+  lojas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4.0.1
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - uses: gradle/actions/wrapper-validation@v6.3.0
+      - uses: gradle/actions/setup-gradle@v6.3.0
+      - name: Validar o módulo sem chaves de envio
+        working-directory: apps/lojas
+        run: ../android/gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug

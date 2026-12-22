@@ -84,7 +84,7 @@ public final class MainActivity extends Screen {
         int[] icons={R.drawable.home,R.drawable.heart,R.drawable.orders,R.drawable.panel,R.drawable.orbita};
         for(int i=0;i<pages.length;i++){
             final int pos=i;
-            Button tab=button(pages[i],false,()->{if(pos==4)orbit();else show(pos);});
+            Button tab=button(pages[i],false,()->{if(pos==4)inside("/rede#orbita");else show(pos);});
             tab.setSelected(i==page);tab.setTextSize(12);tab.setTextColor(i==page?BRAND:MUTED);
             Drawable icon=getDrawable(icons[i]).mutate();icon.setTint(i==page?BRAND:MUTED);
             tab.setCompoundDrawablesWithIntrinsicBounds(null,icon,null,null);tab.setCompoundDrawablePadding(dp(5));
@@ -155,7 +155,7 @@ public final class MainActivity extends Screen {
             if(history.length()==0){
                 gap(results,24);results.addView(text("Como começar",20,INK,true));
                 tip(results,"1","Receba o link de uma loja","Cole o link da vitrine ou compartilhe com KONAET Lojas.");
-                tip(results,"2","Explore a Órbita","Entre no mapa interativo, aproxime e colete drops, mesmo sem internet.");
+                tip(results,"2","Explore a Órbita","Veja lojas e publicações da comunidade. Crie um espaço ou participe de um já existente.");
             }
             if(listed==null){
                 gap(results,10);results.addView(button("Atualizar lojas",false,()->show(0)));
@@ -259,18 +259,6 @@ public final class MainActivity extends Screen {
     private void inside(String path){
         listed=null;returning=true;
         browse.launch(new Intent(this,ShopActivity.class).putExtra("path",path));
-    }
-    private void orbit(){
-        JSONArray items=new JSONArray();
-        java.util.HashSet<String> known=new java.util.HashSet<>();
-        for(JSONArray source:new JSONArray[]{history,listed}){
-            if(source==null)continue;
-            for(int i=0;i<source.length()&&items.length()<16;i++){
-                JSONObject shop=source.optJSONObject(i);
-                if(shop!=null&&known.add(shop.optString("slug")))items.put(shop);
-            }
-        }
-        browse.launch(new Intent(this,ShopActivity.class).putExtra("orbit",items.toString()));
     }
     private void owner(){
         body.addView(text("Entre com e-mail ou crie sua loja aqui. Para conectar o GitHub, autorize no navegador e volte com o código.",15,MUTED,false));

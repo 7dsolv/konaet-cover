@@ -7,25 +7,20 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
-import android.util.Base64;
 import android.view.View;
 import android.webkit.*;
 import android.widget.*;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 public final class ShopActivity extends Screen {
-    private static final String LOCAL="https://orbita.invalid/";
     private WebView store;
     private ProgressBar progress;
     private LinearLayout error;
-    private String slug,path,orbit;
+    private String slug,path;
     private boolean failed;
     private PermissionRequest request;
     private ValueCallback<Uri[]> files;
@@ -52,8 +47,7 @@ public final class ShopActivity extends Screen {
         if(store==null||store.getUrl()==null||isFinishing())return false;
         try{
             URI page=URI.create(store.getUrl()),origin=URI.create(r.getOrigin().toString());
-            return orbit!=null?LOCAL.equals(store.getUrl())&&"orbita.invalid".equals(origin.getHost()):
-                Links.local(page)&&Links.local(origin)&&"/rede".equals(page.getRawPath());
+            return Links.local(page)&&Links.local(origin)&&"/rede".equals(page.getRawPath());
         }catch(IllegalArgumentException e){return false;}
     }
     private void media(PermissionRequest r){
@@ -61,7 +55,7 @@ public final class ShopActivity extends Screen {
         List<String> needs=new ArrayList<>();
         for(String item:r.getResources()){
             if(PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(item))needs.add(Manifest.permission.RECORD_AUDIO);
-            else if(orbit==null&&PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(item))needs.add(Manifest.permission.CAMERA);
+            else if(PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(item))needs.add(Manifest.permission.CAMERA);
             else{r.deny();return;}
         }
         if(needs.isEmpty()){r.deny();return;}
@@ -70,25 +64,24 @@ public final class ShopActivity extends Screen {
     @SuppressLint("SetJavaScriptEnabled") // Somente páginas próprias HTTPS ou o mapa local isolado. Sem ponte nativa.
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        slug=getIntent().getStringExtra("slug");path=getIntent().getStringExtra("path");orbit=getIntent().getStringExtra("orbit");
+        slug=getIntent().getStringExtra("slug");path=getIntent().getStringExtra("path");
         if(slug!=null){
             if(!Links.CODE.matcher(slug).matches()){finish();return;}
             path="/loja/"+slug+(getIntent().getBooleanExtra("orders",false)?"#pedidos":"");
         }
-        if(orbit==null&&(path==null||!Links.inApp(URI.create(Links.BASE+path)))){finish();return;}
-        LinearLayout root=root(),bar=stack(true);pad(bar,8,4);
+        if(path==null||!Links.inApp(URI.create(Links.BASE+path))){finish();return;}
+        LinearLayout root=root(),bar=stack(true);pad(bar,8,1);
         bar.addView(button("‹  Voltar",false,this::back));
-        TextView title=text(orbit!=null?"ÓRBITA":"KONAET",14,INK,true);title.setGravity(android.view.Gravity.CENTER);title.setLetterSpacing(.1f);
+        TextView title=text("KONAET",14,INK,true);title.setGravity(android.view.Gravity.CENTER);title.setLetterSpacing(.1f);
         bar.addView(title,lp(0,WRAP,1));
-        if(orbit!=null)bar.addView(button("Sair",false,this::finish));
-        else if(slug!=null)bar.addView(button("Enviar loja",false,()->share(slug)));
+        if(slug!=null)bar.addView(button("Enviar loja",false,()->share(slug)));
         else bar.addView(button("Início",false,this::finish));
         root.addView(bar,lp(MATCH,WRAP,0));
         progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
         root.addView(progress,lp(MATCH,3,0));
         error=stack(false);pad(error,22,32);error.setVisibility(View.GONE);
         error.addView(text("Não foi possível abrir esta tela",24,INK,true));
-        gap(error,10);error.addView(text("Verifique sua internet. O mapa Órbita funciona sem conexão.",16,MUTED,false));
+        gap(error,10);error.addView(text("Confira sua conexão para carregar os dados da comunidade.",16,MUTED,false));
         gap(error,20);error.addView(button("Tentar de novo",true,this::open));
         root.addView(error,lp(MATCH,WRAP,0));
         store=new WebView(this);
@@ -101,7 +94,6 @@ public final class ShopActivity extends Screen {
         settings.setSafeBrowsingEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setJavaScriptEnabled(true);
-        settings.setBlockNetworkLoads(orbit!=null);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         CookieManager.getInstance().setAcceptThirdPartyCookies(store,false);
         WebView.setWebContentsDebuggingEnabled(false);
@@ -112,8 +104,7 @@ public final class ShopActivity extends Screen {
             @Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> cb,FileChooserParams params){
                 if(files!=null||!allowed(view.getUrl()))return false;
                 files=cb;
-                try{chooser.launch(orbit!=null?new String[]{"image/*","video/*","audio/*"}:
-                    view.getUrl().startsWith(Links.BASE+"/rede")?new String[]{"image/*","video/*"}:new String[]{"image/*"});}
+                try{chooser.launch(view.getUrl().startsWith(Links.BASE+"/rede")?new String[]{"image/*","video/*"}:new String[]{"image/*"});}
                 catch(android.content.ActivityNotFoundException e){files=null;cb.onReceiveValue(null);toast("Seletor de arquivos indisponível.");}
                 return true;
             }
@@ -124,14 +115,6 @@ public final class ShopActivity extends Screen {
                 try{
                     String url=req.getUrl().toString();
                     URI target=URI.create(url);
-                    if(orbit!=null){
-                        if(target.getRawPath()!=null&&target.getRawPath().matches("/loja/[a-z0-9-]{1,48}")&&"orbita.invalid".equals(target.getHost())){
-                            String code=target.getRawPath().substring(6);
-                            setResult(RESULT_OK,new Intent().putExtra("visited",code));
-                            startActivity(new Intent(ShopActivity.this,ShopActivity.class).putExtra("slug",code));
-                        }
-                        return true;
-                    }
                     if(allowed(url))return false;
                     if(Links.local(target)){
                         if("/auth/github/login".equals(target.getRawPath())){
@@ -152,7 +135,6 @@ public final class ShopActivity extends Screen {
                 if(!allowed(url)){view.stopLoading();fail();}
             }
             @Override public void onPageFinished(WebView view,String url){
-                if(orbit!=null)return;
                 CookieManager.getInstance().flush();
                 String code=Links.code(url);
                 if(!failed&&code!=null)setResult(RESULT_OK,new Intent().putExtra("visited",code));
@@ -167,18 +149,11 @@ public final class ShopActivity extends Screen {
     }
     private boolean allowed(String url){
         if(url==null)return false;
-        if(orbit!=null)return LOCAL.equals(url);
         try{return Links.inApp(URI.create(url));}catch(IllegalArgumentException e){return false;}
     }
     private void open(){
         failed=false;error.setVisibility(View.GONE);store.setVisibility(View.VISIBLE);
-        if(orbit==null){store.loadUrl(Links.BASE+path);return;}
-        try(InputStream in=getAssets().open("orbita.html");ByteArrayOutputStream out=new ByteArrayOutputStream()){
-            byte[] buf=new byte[8192];
-            for(int n;(n=in.read(buf))!=-1;)out.write(buf,0,n);
-            String data=Base64.encodeToString(orbit.getBytes(StandardCharsets.UTF_8),Base64.NO_WRAP);
-            store.loadDataWithBaseURL(LOCAL,out.toString("UTF-8").replace("__KNT_SHOPS__",data),"text/html","utf-8",null);
-        }catch(java.io.IOException e){fail();}
+        store.loadUrl(Links.BASE+path);
     }
     private void fail(){failed=true;progress.setVisibility(View.INVISIBLE);store.setVisibility(View.GONE);error.setVisibility(View.VISIBLE);}
     private void back(){if(!failed&&store.canGoBack())store.goBack();else finish();}

@@ -1,6 +1,6 @@
 # KONAET Lojas para Android
 
-Aplicativo independente de compras e acesso do lojista. Usa o pacote `com.konaet.lojas`, Android 9 ou superior, versão 1.1.0 e API de destino 36. Compartilha o Gradle Wrapper com o projeto vizinho. O aplicativo de simulação Cover continua com seu próprio pacote e manifesto.
+Aplicativo independente de compras e acesso do lojista. Usa o pacote `com.konaet.lojas`, Android 9 ou superior, versão 1.2.0 e API de destino 36. Compartilha o Gradle Wrapper com o projeto vizinho. O aplicativo de simulação Cover continua com seu próprio pacote e manifesto.
 
 ## Funcionalidade
 
@@ -12,7 +12,7 @@ Aplicativo independente de compras e acesso do lojista. Usa o pacote `com.konaet
 
 - A comunidade em /rede oferece descoberta por categoria e cidade, conversas, chamadas entre duas pessoas, stories de lojas, lives pequenas e brindes. O painel de Aparência permite ao dono optar pela divulgação. Para chamadas, mantenha a comunidade aberta. A mídia usa WebRTC direto. Redes com NAT restritivo podem impedir a conexão.
 - Toda conta tem sua carteira de benefícios. É possível guardar um endereço público da Base como referência. O app não gera chaves de criptoativos nem movimenta dinheiro.
-- A Órbita é um mapa local de demonstração. O aplicativo bloqueia o acesso à rede nesse mapa e permite abrir as lojas reais em outra tela. As pessoas e conversas mostradas no mapa são simulações. Os drops são temporários.
+- Órbita abre /rede#orbita dentro do aplicativo, usando a mesma sessão da comunidade. A tela é online e lista apenas lojas divulgadas e publicações reais. Não há personagens, bairros ou conversas de demonstração no pacote.
 - Para excluir uma conta, use o menu do aplicativo ou /rede#exclusao. A equipe da plataforma recebe o pedido. Limpar apenas dados locais não cancela a conta.
 
 ## Compilar

@@ -18,9 +18,9 @@ public class LinksTest {
             assertFalse(Links.shopPage(URI.create(u),"casa"));
     }
     @Test public void navigation(){
-        for(String path:new String[]{"/#loja","/rede#chat","/loja/kl","/conversas/../rede","/acesso-app","/entrar","/loja/kl/totem"})
+        for(String path:new String[]{"/#loja","/rede#chat","/rede#orbita","/loja/kl?p=3","/loja/kl","/conversas/../rede","/acesso-app","/entrar","/loja/kl/totem"})
             assertEquals(path,!path.contains(".."),Links.inApp(URI.create(Links.BASE+path)));
-        for(String u:new String[]{Links.BASE+"/auth/github/login",Links.BASE+"/api/me",Links.BASE+"/%2Frede","https://github.com/rede","https://"+BuildConfig.HOST+"@example.org/rede","file:///rede"})
+        for(String u:new String[]{Links.BASE+"/auth/github/login",Links.BASE+"/api/me","https://orbita.invalid/",Links.BASE+"/%2Frede","https://github.com/rede","https://"+BuildConfig.HOST+"@example.org/rede","file:///rede"})
             assertFalse(Links.inApp(URI.create(u)));
     }
 }

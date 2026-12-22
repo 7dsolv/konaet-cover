@@ -23,6 +23,8 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: android-actions/setup-android@v4.0.1
+        with:
+          packages: 'platform-tools'
       - uses: gradle/actions/wrapper-validation@v6.3.0
       - uses: gradle/actions/setup-gradle@v6.3.0
       - name: Compilar APK de demonstração

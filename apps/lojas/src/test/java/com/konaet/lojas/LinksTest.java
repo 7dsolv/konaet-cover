@@ -17,4 +17,10 @@ public class LinksTest {
         for(String u:new String[]{"file:///loja/casa","http://"+BuildConfig.HOST+"/loja/casa",Links.BASE+".invalid/loja/casa",Links.BASE+"@example.org/loja/casa",Links.BASE+":9000/loja/casa",Links.BASE+"/loja/fora", Links.BASE+"/loja/casa/../outra",Links.BASE+"/#loja",Links.BASE+"/loja/casa%2Foutra"})
             assertFalse(Links.shopPage(URI.create(u),"casa"));
     }
+    @Test public void navigation(){
+        for(String path:new String[]{"/#loja","/rede#chat","/loja/kl","/conversas/../rede","/acesso-app","/entrar","/loja/kl/totem"})
+            assertEquals(path,!path.contains(".."),Links.inApp(URI.create(Links.BASE+path)));
+        for(String u:new String[]{Links.BASE+"/auth/github/login",Links.BASE+"/api/me",Links.BASE+"/%2Frede","https://github.com/rede","https://"+BuildConfig.HOST+"@example.org/rede","file:///rede"})
+            assertFalse(Links.inApp(URI.create(u)));
+    }
 }

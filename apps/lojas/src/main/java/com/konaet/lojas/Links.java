@@ -36,4 +36,10 @@ final class Links {
         if(!CODE.matcher(slug).matches()) throw new IllegalArgumentException();
         return BASE+"/loja/"+slug;
     }
+    static boolean inApp(URI uri) {
+        if(!local(uri))return false;
+        String p=uri.getRawPath();
+        return p!=null && (p.matches("/(?:entrar|acesso-app|rede|app|guias|privacidade|privacy|termos|terms|suporte|support|ajuda|index\\.html)?")
+            || p.matches("/loja/[a-z0-9-]{1,48}(?:/totem|/chamada|/pedido/[A-Za-z0-9_-]{20,40})?/?"));
+    }
 }

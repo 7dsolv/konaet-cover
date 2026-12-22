@@ -1,14 +1,19 @@
 # KONAET Lojas para Android
 
-Aplicativo independente de compras e acesso do lojista. Usa o pacote `com.konaet.lojas`, Android 9 ou superior, versão 1.0.0 e API de destino 36. Compartilha o Gradle Wrapper com o projeto vizinho. O aplicativo de simulação Cover continua com seu próprio pacote e manifesto.
+Aplicativo independente de compras e acesso do lojista. Usa o pacote `com.konaet.lojas`, Android 9 ou superior, versão 1.1.0 e API de destino 36. Compartilha o Gradle Wrapper com o projeto vizinho. O aplicativo de simulação Cover continua com seu próprio pacote e manifesto.
 
 ## Funcionalidade
 
 - O cliente pode procurar por código, colar o endereço HTTPS da loja ou compartilhar um link com o aplicativo. O app descarta a consulta e os parâmetros privados antes de salvar a loja.
 - A tela inicial mostra até 40 lojas que ativaram a divulgação. Cada proprietário pode alterar a opção em **Loja → Aparência**. A busca por código também encontra vitrines que ficam fora da lista.
 - Favoritos e histórico de lojas são armazenados com AES-GCM e Android Keystore. Sacola, produtos marcados e links de acompanhamento usam o armazenamento da vitrine dentro do WebView. O menu de três pontos limpa os dados locais.
-- A vitrine abre no WebView com a origem HTTPS configurada. Links externos exigem confirmação e abrem no navegador. Acesso administrativo, OAuth e sessão da conta permanecem no navegador do usuário.
+- A vitrine abre no WebView com a origem HTTPS configurada. Links externos exigem confirmação e abrem no navegador. O painel e o cadastro por e-mail utilizam o WebView. Apenas a autorização OAuth do GitHub exige o navegador. O código de retorno expira em dois minutos e é de uso único.
 - O endereço público de acesso pode ser observado no cliente. Credenciais e autorização pertencem ao servidor. Nunca use uma URL com token ou senha na construção.
+
+- A comunidade em /rede oferece descoberta por categoria e cidade, conversas, chamadas entre duas pessoas, stories de lojas, lives pequenas e brindes. O painel de Aparência permite ao dono optar pela divulgação. Para chamadas, mantenha a comunidade aberta. A mídia usa WebRTC direto. Redes com NAT restritivo podem impedir a conexão.
+- Toda conta tem sua carteira de benefícios. É possível guardar um endereço público da Base como referência. O app não gera chaves de criptoativos nem movimenta dinheiro.
+- A Órbita é um mapa local de demonstração. O aplicativo bloqueia o acesso à rede nesse mapa e permite abrir as lojas reais em outra tela. As pessoas e conversas mostradas no mapa são simulações. Os drops são temporários.
+- Para excluir uma conta, use o menu do aplicativo ou /rede#exclusao. A equipe da plataforma recebe o pedido. Limpar apenas dados locais não cancela a conta.
 
 ## Compilar
 

@@ -12,11 +12,13 @@ import android.view.inputmethod.InputMethodManager;
 import android.webkit.*;
 import android.widget.*;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import org.json.*;
 
 public final class MainActivity extends Screen {
     private final Directory api=new Directory();
-    private final String[] pages={"Início","Salvas","Pedidos","Painel"};
+    private final String[] pages={"Início","Salvas","Pedidos","Painel","Órbita"};
     private final String[] titles={"Encontre uma loja","Lojas salvas","Seus pedidos","Área do lojista"};
     private final String[] segments={"mercado","comida","moda","beleza","farmacia","servicos","geral"};
     private final String[] labels={"Mercado","Restaurante","Moda","Beleza","Farmácia","Serviços","Outros"};
@@ -30,6 +32,16 @@ public final class MainActivity extends Screen {
     private int page,request;
     private String pending="";
     private OnBackPressedCallback back;
+    private final ActivityResultLauncher<Intent> browse=registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),result->{
+        if(result.getResultCode()!=RESULT_OK||result.getData()==null)return;
+        String slug=result.getData().getStringExtra("visited");
+        if(slug==null||!Links.CODE.matcher(slug).matches())return;
+        api.get(slug,rows->{
+            if(isDestroyed()||rows==null||rows.length()==0)return;
+            JSONObject shop=rows.optJSONObject(0);
+            if(shop!=null&&slug.equals(shop.optString("slug"))&&remember(shop,saved(slug),true)&&page==0)showRecent();
+        });
+    });
 
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
@@ -69,10 +81,10 @@ public final class MainActivity extends Screen {
         }
         input=null;request++;page=index;back.setEnabled(index!=0);
         menu.removeAllViews();body.removeAllViews();scroll.scrollTo(0,0);
-        int[] icons={R.drawable.home,R.drawable.heart,R.drawable.orders,R.drawable.panel};
+        int[] icons={R.drawable.home,R.drawable.heart,R.drawable.orders,R.drawable.panel,R.drawable.orbita};
         for(int i=0;i<pages.length;i++){
             final int pos=i;
-            Button tab=button(pages[i],false,()->show(pos));
+            Button tab=button(pages[i],false,()->{if(pos==4)orbit();else show(pos);});
             tab.setSelected(i==page);tab.setTextSize(12);tab.setTextColor(i==page?BRAND:MUTED);
             Drawable icon=getDrawable(icons[i]).mutate();icon.setTint(i==page?BRAND:MUTED);
             tab.setCompoundDrawablesWithIntrinsicBounds(null,icon,null,null);tab.setCompoundDrawablePadding(dp(5));
@@ -92,7 +104,7 @@ public final class MainActivity extends Screen {
         if(index==3)owner();
     }
     private void home(){
-        body.addView(text("Use o código ou cole o link que a loja enviou.",15,MUTED,false));gap(body,18);
+        body.addView(text("Busque pelo código ou descubra lojas por cidade e categoria.",15,MUTED,false));gap(body,14);
         LinearLayout search=stack(true);pad(search,7,7);GradientDrawable edge=fill(WHITE,22);edge.setStroke(dp(1),0xffd7dbeb);search.setBackground(edge);
         input=new EditText(this);input.setTextSize(16);input.setBackground(null);input.setHint("Código ou link");input.setHintTextColor(MUTED);input.setTextColor(INK);
         input.setSingleLine();input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
@@ -101,6 +113,11 @@ public final class MainActivity extends Screen {
         input.setOnEditorActionListener((v,a,e)->{if(a==EditorInfo.IME_ACTION_SEARCH){lookup();return true;}return false;});
         search.addView(input,lp(0,WRAP,1));search.addView(button("Buscar",true,this::lookup));
         body.addView(search,lp(MATCH,WRAP,0));gap(body,14);
+        LinearLayout actions=stack(true);
+        actions.addView(button("Explorar",true,()->inside("/rede")),lp(0,WRAP,1));gap(actions,6);
+        actions.addView(button("Conversas",false,()->inside("/rede#chat")),lp(0,WRAP,1));gap(actions,6);
+        actions.addView(button("Carteira",false,()->inside("/rede#carteira")),lp(0,WRAP,1));
+        body.addView(actions,lp(MATCH,WRAP,0));gap(body,14);
         results=stack(false);body.addView(results,lp(MATCH,WRAP,0));
         recent=stack(false);body.addView(recent,lp(MATCH,WRAP,0));
         showRecent();
@@ -133,11 +150,12 @@ public final class MainActivity extends Screen {
             results.addView(text("Explore as lojas",19,INK,true));
             for(int i=0;i<listed.length();i++)card(results,listed.optJSONObject(i),false);
         }else{
-            promo(results,1,"Da vitrine à sacola","Escolha os produtos e acompanhe seu pedido por aqui.");
+            promo(results,1,"Descubra o bairro","Lanches, moda e novidades das suas lojas favoritas.");
+            gap(results,10);results.addView(button("Ver stories, lives e brindes",true,()->inside("/rede#stories")),lp(MATCH,WRAP,0));
             if(history.length()==0){
                 gap(results,24);results.addView(text("Como começar",20,INK,true));
-                tip(results,"1","Receba o link de uma loja","No WhatsApp, copie o link da vitrine ou compartilhe com KONAET Lojas.");
-                tip(results,"2","Guarde suas favoritas","Busque a loja e toque em Salvar para encontrá-la na próxima visita.");
+                tip(results,"1","Receba o link de uma loja","Cole o link da vitrine ou compartilhe com KONAET Lojas.");
+                tip(results,"2","Explore a Órbita","Entre no mapa interativo, aproxime e colete drops, mesmo sem internet.");
             }
             if(listed==null){
                 gap(results,10);results.addView(button("Atualizar lojas",false,()->show(0)));
@@ -238,20 +256,41 @@ public final class MainActivity extends Screen {
         });
         row.addView(save);item.addView(row,lp(MATCH,WRAP,0));parent.addView(item,lp(MATCH,WRAP,0));
     }
+    private void inside(String path){
+        listed=null;returning=true;
+        browse.launch(new Intent(this,ShopActivity.class).putExtra("path",path));
+    }
+    private void orbit(){
+        JSONArray items=new JSONArray();
+        java.util.HashSet<String> known=new java.util.HashSet<>();
+        for(JSONArray source:new JSONArray[]{history,listed}){
+            if(source==null)continue;
+            for(int i=0;i<source.length()&&items.length()<16;i++){
+                JSONObject shop=source.optJSONObject(i);
+                if(shop!=null&&known.add(shop.optString("slug")))items.put(shop);
+            }
+        }
+        browse.launch(new Intent(this,ShopActivity.class).putExtra("orbit",items.toString()));
+    }
     private void owner(){
-        body.addView(text("Entre com a conta proprietária no navegador. A sessão fica separada da vitrine de compras.",15,MUTED,false));
+        body.addView(text("Entre com e-mail ou crie sua loja aqui. Para conectar o GitHub, autorize no navegador e volte com o código.",15,MUTED,false));
         gap(body,18);promo(body,5,"Minha loja","Organize catálogo, pedidos e vendas.");
+        gap(body,12);body.addView(button("Acessar minha loja",true,()->inside("/#loja")),lp(MATCH,WRAP,0));
+        gap(body,10);body.addView(button("Criar minha loja",false,()->inside("/#criar-loja")),lp(MATCH,WRAP,0));
+        gap(body,10);body.addView(button("Publicar story, brinde ou live",false,()->inside("/rede#estudio")),lp(MATCH,WRAP,0));
         String[][] targets={{"Pedidos","pedidos"},{"Produtos","produtos"},{"Aparência","aparencia"},{"Vendas e indicadores","numeros"}};
         for(int i=0;i<targets.length;i++){
             String[] target=targets[i];gap(body,12);
-            body.addView(button(target[0]+"   ↗",i==0,()->web(Links.BASE+"/#loja/"+target[1])),lp(MATCH,WRAP,0));
+            body.addView(button(target[0],false,()->inside("/#loja/"+target[1])),lp(MATCH,WRAP,0));
         }
-        gap(body,12);body.addView(button("Painel da conta   ↗",false,()->web(Links.BASE+"/#overview")),lp(MATCH,WRAP,0));
+        gap(body,12);body.addView(button("Painel da conta",false,()->inside("/#overview")),lp(MATCH,WRAP,0));
+        gap(body,12);body.addView(button("Conectar GitHub",false,()->inside("/acesso-app")),lp(MATCH,WRAP,0));
     }
     private void settings(){
         new AlertDialog.Builder(this).setTitle("KONAET Lojas  "+BuildConfig.VERSION_NAME)
-            .setItems(new String[]{"Privacidade","Ajuda e contato","Limpar dados do aplicativo"},(dialog,which)->{
-                if(which<2){web(Links.BASE+(which==0?"/app#privacidade":"/suporte"));return;}
+            .setItems(new String[]{"Privacidade","Ajuda e contato","Solicitar exclusão da conta","Limpar dados do aplicativo"},(dialog,which)->{
+                if(which<2){inside(which==0?"/app#privacidade":"/suporte");return;}
+                if(which==2){inside("/rede#exclusao");return;}
                 new AlertDialog.Builder(this).setTitle("Limpar neste aparelho?")
                     .setMessage("Remove lojas salvas, sacolas, favoritos e links dos pedidos neste app. Pedidos na loja e sessões do navegador continuam ativos.")
                     .setNegativeButton("Cancelar",null).setPositiveButton("Limpar",(d,w)->{

@@ -24,6 +24,18 @@ public final class ShopActivity extends Screen {
     private boolean failed;
     private PermissionRequest request;
     private ValueCallback<Uri[]> files;
+    private GeolocationPermissions.Callback location;
+    private String locationOrigin;
+    private final ActivityResultLauncher<String[]> gps=registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),result->{
+        resolveLocation(Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_COARSE_LOCATION))||
+            Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION)));
+    });
+    private void resolveLocation(boolean allow){
+        GeolocationPermissions.Callback cb=location;
+        String origin=locationOrigin;
+        location=null;locationOrigin=null;
+        if(cb!=null)cb.invoke(origin,allow&&!isFinishing()&&store!=null&&Links.locationAllowed(store.getUrl(),origin),false);
+    }
 
     private final ActivityResultLauncher<String[]> perms=registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),result->{
         PermissionRequest r=request;request=null;
@@ -93,11 +105,20 @@ public final class ShopActivity extends Screen {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setSafeBrowsingEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setGeolocationEnabled(true);
         settings.setJavaScriptEnabled(true);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         CookieManager.getInstance().setAcceptThirdPartyCookies(store,false);
         WebView.setWebContentsDebuggingEnabled(false);
         store.setWebChromeClient(new WebChromeClient(){
+            @Override public void onGeolocationPermissionsShowPrompt(String origin,GeolocationPermissions.Callback cb){
+                if(location!=null||store==null||!Links.locationAllowed(store.getUrl(),origin)||isFinishing()){
+                    cb.invoke(origin,false,false);return;
+                }
+                location=cb;locationOrigin=origin;
+                gps.launch(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION});
+            }
+            @Override public void onGeolocationPermissionsHidePrompt(){resolveLocation(false);}
             @Override public void onProgressChanged(WebView view,int n){progress.setProgress(n);progress.setVisibility(n==100||failed?View.INVISIBLE:View.VISIBLE);}
             @Override public void onPermissionRequest(PermissionRequest r){media(r);}
             @Override public void onPermissionRequestCanceled(PermissionRequest r){if(request==r)request=null;}
@@ -160,6 +181,7 @@ public final class ShopActivity extends Screen {
     @Override protected void onPause(){if(store!=null)store.onPause();super.onPause();}
     @Override protected void onResume(){super.onResume();if(store!=null)store.onResume();}
     @Override protected void onDestroy(){
+        resolveLocation(false);
         if(files!=null){files.onReceiveValue(null);files=null;}
         if(request!=null){request.deny();request=null;}
         if(store!=null){((LinearLayout)store.getParent()).removeView(store);store.stopLoading();store.destroy();store=null;}

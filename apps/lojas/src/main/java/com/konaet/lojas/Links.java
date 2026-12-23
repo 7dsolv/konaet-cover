@@ -9,6 +9,15 @@ final class Links {
     static final Pattern CODE = Pattern.compile("[a-z0-9-]{1,48}");
     private Links() {}
 
+    static boolean locationAllowed(String url,String origin) {
+        if(url==null||origin==null)return false;
+        try{
+            URI page=URI.create(url);
+            return local(page)&&local(URI.create(origin))&&"/rede".equals(page.getRawPath())&&
+                page.getRawFragment()!=null&&page.getRawFragment().matches("rotas(?:/loja/[a-z0-9-]{1,48})?");
+        }catch(IllegalArgumentException e){return false;}
+    }
+
     static boolean local(URI uri) {
         return "https".equalsIgnoreCase(uri.getScheme()) && BuildConfig.HOST.equalsIgnoreCase(uri.getRawAuthority())
             && uri.getUserInfo()==null && uri.getPort()==-1;

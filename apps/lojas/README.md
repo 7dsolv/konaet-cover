@@ -1,6 +1,12 @@
 # KONAET Lojas para Android
 
-Aplicativo independente de compras e acesso do lojista. Usa o pacote `com.konaet.lojas`, Android 9 ou superior, versão 1.2.0 e API de destino 36. Compartilha o Gradle Wrapper com o projeto vizinho. O aplicativo de simulação Cover continua com seu próprio pacote e manifesto.
+Aplicativo independente de compras e acesso do lojista. Usa o pacote `com.konaet.lojas`, Android 9 ou superior, versão 1.3.0 e API de destino 36. Compartilha o Gradle Wrapper com o projeto vizinho. O aplicativo de simulação Cover continua com seu próprio pacote e manifesto.
+
+## Localização em Rotas
+
+A localização é opcional. Em Rotas, você pode escolher os pontos manualmente ou autorizar o GPS enquanto a tela está aberta. O modo Só GPS usa a posição no aparelho. O mapa online informa ao OpenFreeMap seu IP e a região exibida. A busca por nome envia o texto ao Photon através do KONAET. Ao confirmar uma rota online, você envia origem e destino pelo KONAET ao serviço OSRM da FOSSGIS, que registra a consulta. O KONAET não mantém um histórico desses trajetos. Para atualizar uma rota online é preciso confirmar outra consulta.
+
+O WebView autoriza o pedido somente para a origem HTTPS configurada em `/rede#rotas` e `/rede#rotas/loja/<slug>`. Aceita a escolha de localização aproximada do Android. Nenhuma permissão de localização em segundo plano é solicitada. O app requer a interface do Revenue Engine 1.18.0 para esta função.
 
 ## Funcionalidade
 

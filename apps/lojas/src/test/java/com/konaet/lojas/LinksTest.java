@@ -5,6 +5,13 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class LinksTest {
+    @Test public void onlyLocationOnFirstPartyRoutes(){
+        assertTrue(Links.locationAllowed(Links.BASE+"/rede#rotas",Links.BASE+"/"));
+        assertTrue(Links.locationAllowed(Links.BASE+"/rede#rotas/loja/kl",Links.BASE));
+        assertFalse(Links.locationAllowed(Links.BASE+"/rede#rotas","https://example.org"));
+        for(String path:new String[]{"/rede","/rede#orbita","/rede#rotas/acesso/kl","/loja/kl#rotas","/rede#rotas-outro"})
+            assertFalse(Links.locationAllowed(Links.BASE+path,Links.BASE));
+    }
     @Test public void cleanSharedLink(){
         assertEquals("loja-1",Links.code(" LOJA-1 "));
         assertEquals("loja-1",Links.code(Links.BASE+"/loja/loja-1?c=privado&p=9"));

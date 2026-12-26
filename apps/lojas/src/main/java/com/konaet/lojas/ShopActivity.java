@@ -178,7 +178,19 @@ public final class ShopActivity extends Screen {
     }
     private void fail(){failed=true;progress.setVisibility(View.INVISIBLE);store.setVisibility(View.GONE);error.setVisibility(View.VISIBLE);}
     private void back(){if(!failed&&store.canGoBack())store.goBack();else finish();}
-    @Override protected void onPause(){if(store!=null)store.onPause();super.onPause();}
+    // The permission overlay pauses the activity while the page is still visible.
+    // Pausing WebView here cancels the first location watch before it gets a fix.
+    @Override protected void onPause(){
+        if(store!=null&&location==null)store.onPause();
+        super.onPause();
+    }
+    @Override protected void onStop(){
+        if(location!=null){
+            resolveLocation(false);
+            if(store!=null)store.onPause();
+        }
+        super.onStop();
+    }
     @Override protected void onResume(){super.onResume();if(store!=null)store.onResume();}
     @Override protected void onDestroy(){
         resolveLocation(false);

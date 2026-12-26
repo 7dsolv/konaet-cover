@@ -1,6 +1,6 @@
 # KONAET Lojas para Android
 
-Aplicativo independente de compras e acesso do lojista. Usa o pacote `com.konaet.lojas`, Android 9 ou superior, versão 1.3.0 e API de destino 36. Compartilha o Gradle Wrapper com o projeto vizinho. O aplicativo de simulação Cover continua com seu próprio pacote e manifesto.
+Aplicativo independente de compras e acesso do lojista. Usa o pacote `com.konaet.lojas`, Android 9 ou superior, versão 1.3.1 e API de destino 36. Compartilha o Gradle Wrapper com o projeto vizinho. O aplicativo de simulação Cover continua com seu próprio pacote e manifesto.
 
 ## Localização em Rotas
 
